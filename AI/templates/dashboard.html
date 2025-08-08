@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sam AI Dashboard</title>
+    <style>
+        body {
+            background-color: #0a0a23;
+            color: #00ffff;
+            font-family: 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        h1, h2 {
+            color: #00ffff;
+        }
+        .section {
+            background: #1a1a40;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 15px rgba(0,255,255,0.2);
+        }
+        .quest, .task, .academic {
+            background: #222244;
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #00ffff;
+            border-radius: 10px;
+        }
+        .btn {
+            padding: 5px 10px;
+            margin-left: 10px;
+            background: #00ffff;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #00cccc;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Welcome, {{ username }}</h1>
+    <p><strong>XP:</strong> {{ xp }} | <strong>Level:</strong> {{ level }}</p>
+
+    <div class="section">
+        <h2>🎯 Daily Quests</h2>
+        {% for quest in quests %}
+            <div class="quest">
+                <strong>{{ quest.title }}</strong><br>
+                {{ quest.description }}
+                <form method="POST" action="/complete_quest" style="display:inline;">
+                    <input type="hidden" name="username" value="{{ username }}">
+                    <input type="hidden" name="title" value="{{ quest.title }}">
+                    <button type="submit" class="btn">Complete</button>
+                </form>
+            </div>
+        {% else %}
+            <p>No quests available.</p>
+        {% endfor %}
+    </div>
+
+    <div class="section">
+        <h2>✅ Your Tasks</h2>
+        {% for task in tasks %}
+            <div class="task">
+                <strong>{{ task.title }}</strong><br>
+                {{ task.description }}
+            </div>
+        {% else %}
+            <p>No tasks added yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="section">
+        <h2>📚 Academic Tracker</h2>
+        {% for entry in academics %}
+            <div class="academic">
+                <p><strong>Subject:</strong> {{ entry.subject }}</p>
+                <p><strong>Progress:</strong> {{ entry.progress }}</p>
+                <p><strong>Notes:</strong> {{ entry.notes }}</p>
+            </div>
+        {% else %}
+            <p>No academic progress recorded.</p>
+        {% endfor %}
+    </div>
+
+    <div class="section">
+  <h2>🎯 Add New Task</h2>
+  <form method="POST" action="/add_task">
+    <input type="hidden" name="username" value="{{ username }}">
+    <input type="text" name="title" placeholder="Task Title" required>
+    <input type="text" name="description" placeholder="Description" required>
+    <button class="btn" type="submit">➕ Add Task</button>
+  </form>
+</div>
+<div class="section">
+  <h2>🌟 {{ username }} — Level {{ level }} | XP: {{ xp }}</h2>
+</div>
+
+<div class="section">
+  <h2>📋 Your Tasks</h2>
+  <ul>
+    {% for task in tasks %}
+      <li><strong>{{ task.title }}</strong> - {{ task.description }}</li>
+    {% else %}
+      <li>No tasks yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+<!-- Academic Tracker Form -->
+<div class="academic-form">
+    <h3>📚 Log Study Session</h3>
+    <form action="/add_academic" method="POST">
+        <input type="text" name="subject" placeholder="Subject" required>
+        <input type="number" name="hours" placeholder="Hours Studied" step="0.1" required>
+        <button type="submit">Add Study Log</button>
+    </form>
+</div>
+
+<!-- Academic Progress Display -->
+<div class="academic-progress">
+    <h3>📈 Your Study Progress</h3>
+    <ul>
+        {% for subject, hours in academics.items() %}
+            <li>{{ subject }}: {{ hours }} hours</li>
+        {% endfor %}
+    </ul>
+</div>
+<h2>Log Study Session</h2>
+<form action="/log_academics" method="post">
+    <input type="text" name="subject" placeholder="Subject" required>
+    <input type="number" name="hours" placeholder="Hours" required>
+    <button type="submit">Log Study</button>
+</form>
+<h3>Study Sessions</h3>
+<ul>
+  {% for subject, hours, date in study_sessions %}
+    <li>{{ subject }} - {{ hours }} hr(s) on {{ date }}</li>
+  {% endfor %}
+</ul>
+
+
+
+</body>
+</html>
